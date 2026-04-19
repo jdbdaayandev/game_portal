@@ -3,161 +3,188 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arcade Central | Game Portal</title>
+    <title>Arcade Nexus | Insert Coin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=VT323&display=swap" rel="stylesheet">
     <style>
         body {
-            background-color: #0f0f13;
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* Navigation Bar */
-        nav {
-            background-color: #1a1a24;
-            padding: 15px 40px;
+            font-family: 'VT323', monospace;
+            background-color: #050505;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
-            border-bottom: 2px solid #f39c12;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            height: 100vh;
+            margin: 0;
+            color: #fff;
         }
-        .logo { font-size: 24px; font-weight: bold; color: #f39c12; text-decoration: none; letter-spacing: 1px;}
-        
-        .user-panel { display: flex; align-items: center; gap: 15px; }
-        .user-panel span { color: #aaa; font-size: 14px; }
-        .user-panel strong { color: #00ffff; }
-        
+
+        .container {
+            background: #0a0a0a;
+            padding: 2.5rem;
+            border-radius: 10px;
+            width: 400px;
+            /* Cyan Neon Border */
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 10px #00ffff, inset 0 0 10px #00ffff;
+        }
+
+        h2 { 
+            text-align: center; 
+            margin-bottom: 1.5rem; 
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase; 
+            letter-spacing: 3px; 
+            font-size: 2rem;
+            /* Pink Neon Text */
+            color: #fff;
+            text-shadow: 0 0 5px #ff00ff, 0 0 10px #ff00ff, 0 0 20px #ff00ff, 0 0 40px #ff00ff;
+        }
+
+        .form-group { margin-bottom: 18px; }
+
+        label { 
+            display: block; 
+            margin-bottom: 5px; 
+            font-size: 1.2rem; 
+            color: #00ffff;
+            text-shadow: 0 0 2px #00ffff;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 4px;
+            background: #000;
+            color: #ffaa00; /* Amber phosphor terminal text */
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            border: 1px solid #333;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 8px #00ffff;
+            background: #111;
+        }
+
+        input::placeholder {
+            color: rgba(255, 170, 0, 0.4);
+        }
+
         button {
-            background-color: #f39c12; color: #111; border: none;
-            padding: 8px 16px; font-size: 14px; font-weight: bold;
-            border-radius: 5px; cursor: pointer; transition: 0.2s;
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            border: 2px solid #ffaa00;
+            border-radius: 5px;
+            background: transparent;
+            color: #ffaa00;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 10px #ffaa00, inset 0 0 5px #ffaa00;
+            text-shadow: 0 0 5px #ffaa00;
         }
-        button:hover { background-color: #e67e22; }
 
-        /* Hero Section */
-        header {
-            text-align: center; padding: 60px 20px;
-            background: linear-gradient(180deg, #1a1a24 0%, #0f0f13 100%);
+        button:hover { 
+            background: #ffaa00; 
+            color: #000; 
+            box-shadow: 0 0 20px #ffaa00, inset 0 0 10px #ffaa00;
         }
-        header h1 { font-size: 48px; margin: 0 0 10px 0; color: #fff; }
-        header p { font-size: 18px; color: #888; max-width: 600px; margin: 0 auto; }
 
-        /* Game Grid */
-        .game-grid {
-            display: flex; justify-content: center; gap: 30px;
-            padding: 40px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto;
+        .toggle-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: #aaa;
         }
-        
-        .game-card {
-            background: #1e1e28; border-radius: 10px; width: 280px;
-            overflow: hidden; text-align: center; transition: 0.3s;
-            border: 1px solid #333; text-decoration: none; color: white;
-            display: block;
+
+        .toggle-link a { 
+            color: #ff00ff; 
+            text-decoration: none; 
+            cursor: pointer; 
+            text-shadow: 0 0 3px #ff00ff;
+            transition: 0.2s;
         }
-        .game-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(243, 156, 18, 0.3); border-color: #f39c12; }
-        
-        .game-image { height: 160px; background-color: #222; display: flex; align-items: center; justify-content: center; font-size: 40px; }
-        .card-chess .game-image { background: linear-gradient(45deg, #2b2b2b, #444); color: #fff; }
-        .card-neon .game-image { background: linear-gradient(45deg, #050510, #1a1a3a); color: #00ffff; text-shadow: 0 0 10px #00ffff; }
-        
-        .game-info { padding: 20px; }
-        .game-info h3 { margin: 0 0 10px 0; font-size: 22px; }
-        .game-info p { margin: 0; color: #aaa; font-size: 14px; line-height: 1.4; }
-        
-        .tag { display: inline-block; background: #333; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-top: 15px; color: #ddd; }
-        .tag.ranked { background: rgba(243, 156, 18, 0.2); color: #f39c12; border: 1px solid #f39c12; }
+
+        .toggle-link a:hover {
+            color: #fff;
+            text-shadow: 0 0 8px #ff00ff, 0 0 15px #ff00ff;
+        }
+
+        .hidden { display: none; }
     </style>
 </head>
 <body>
 
-    <nav>
-        <a href="#" class="logo">ARCADE CENTRAL</a>
-        <div class="user-panel" id="userPanel">
-            <span id="authStatus">Checking login...</span>
-            <button id="loginBtn" style="display: none;" onclick="window.location.href='chess.html'">Log In</button>
-            <button id="logoutBtn" style="display: none;">Log Out</button>
+<div class="container">
+    <div id="login-form">
+        <h2>PLAYER 1</h2>
+        <form action="#" method="POST">
+            <div class="form-group">
+                <label>> USERNAME</label>
+                <input type="text" placeholder="ENTER USERNAME" required>
+            </div>
+            <div class="form-group">
+                <label>> PASSWORD</label>
+                <input type="password" placeholder="ENTER PASSWORD" required>
+            </div>
+            <button type="submit">INSERT COIN</button>
+        </form>
+        <div class="toggle-link">
+            NO SAVE DATA? <a onclick="toggleForm()">START NEW GAME</a>
         </div>
-    </nav>
-
-    <header>
-        <h1>Select Your Game</h1>
-        <p>Welcome to the portal. Choose a game below to connect with friends, battle online, and climb the global leaderboards.</p>
-    </header>
-
-    <div class="game-grid">
-        
-        <a href="chess.html" class="game-card card-chess">
-            <div class="game-image">♟️</div>
-            <div class="game-info">
-                <h3>Grandmaster Chess</h3>
-                <p>Classic 1v1 online chess. Climb the ranks, improve your ELO, and outsmart your opponent.</p>
-                <div class="tag ranked">🏆 Ranked</div>
-                <div class="tag">Online P2P</div>
-            </div>
-        </a>
-
-        <a href="neon-arena.html" class="game-card card-neon">
-            <div class="game-image">🚀</div>
-            <div class="game-info">
-                <h3>Neon Arena</h3>
-                <p>Fast-paced 1v1 space dogfight. Share a keyboard or connect online to blast your friends to pixels.</p>
-                <div class="tag">Local / Online</div>
-            </div>
-        </a>
-
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js";
+    <div id="signup-form" class="hidden">
+        <h2>NEW PLAYER</h2>
+        <form action="#" method="POST">
+            <div class="form-group">
+                <label>> FULL NAME</label>
+                <input type="text" placeholder="YOUR REAL NAME" required>
+            </div>
+            <div class="form-group">
+                <label>> ALIAS (USERNAME)</label>
+                <input type="text" placeholder="CHOOSE USERNAME" required>
+            </div>
+            <div class="form-group">
+                <label>> COMMS (EMAIL)</label>
+                <input type="email" placeholder="EMAIL@DOMAIN.COM" required>
+            </div>
+            <div class="form-group">
+                <label>> SECURITY CODE</label>
+                <input type="password" placeholder="CREATE PASSWORD" required>
+            </div>
+            <div class="form-group">
+                <label>> VERIFY CODE</label>
+                <input type="password" placeholder="CONFIRM PASSWORD" required>
+            </div>
+            
+            <button type="submit">REGISTER PROFILE</button>
+        </form>
+        <div class="toggle-link">
+            ALREADY REGISTERED? <a onclick="toggleForm()">LOAD GAME</a>
+        </div>
+    </div>
+</div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBpcMU3KOCzRrsRFxwIgG5QOCNq4hq9_RY",
-            authDomain: "chess-online-25d7b.firebaseapp.com",
-            projectId: "chess-online-25d7b",
-            storageBucket: "chess-online-25d7b.firebasestorage.app",
-            messagingSenderId: "43468715540",
-            appId: "1:43468715540:web:40230632be11c23c295901",
-            measurementId: "G-PLVHPRCG9Q"
-        };
+<script>
+    function toggleForm() {
+        const login = document.getElementById('login-form');
+        const signup = document.getElementById('signup-form');
+        login.classList.toggle('hidden');
+        signup.classList.toggle('hidden');
+    }
+</script>
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        const authStatus = document.getElementById('authStatus');
-        const loginBtn = document.getElementById('loginBtn');
-        const logoutBtn = document.getElementById('logoutBtn');
-
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                // User is logged in, fetch their points from the database
-                const docRef = doc(db, "users", user.uid);
-                const docSnap = await getDoc(docRef);
-                
-                let points = 1000;
-                if (docSnap.exists()) {
-                    points = docSnap.data().points;
-                }
-
-                let displayName = user.email ? user.email.split('@')[0] : "Player";
-                authStatus.innerHTML = `Welcome, <strong>${displayName}</strong> | Points: <strong>${points}</strong>`;
-                loginBtn.style.display = 'none';
-                logoutBtn.style.display = 'inline-block';
-            } else {
-                // User is logged out
-                authStatus.innerText = "You are not logged in.";
-                loginBtn.style.display = 'inline-block';
-                logoutBtn.style.display = 'none';
-            }
-        });
-
-        logoutBtn.addEventListener('click', () => {
-            signOut(auth);
-        });
-    </script>
 </body>
 </html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aetherbound | Web Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --surface-color: #161b22;
+            --primary-accent: #d4af37; /* Gold */
+            --player-color: #5865F2; /* Blurple */
+            --enemy-color: #ff416c; /* Red */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: white;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: var(--primary-accent);
+            margin: 0;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+            letter-spacing: 2px;
+        }
+
+        p { color: #8b949e; margin: 5px 0 0 0; }
+
+        .game-wrapper {
+            background: var(--surface-color);
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        canvas {
+            background: #111827;
+            border-radius: 8px;
+            display: block;
+            background-image: 
+                radial-gradient(#ffffff11 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+
+        .controls span { color: var(--primary-accent); font-weight: bold; }
+        
+        #ui-overlay {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            display: none;
+        }
+
+        #ui-overlay h2 { font-size: 3rem; margin: 0; text-shadow: 0 5px 15px rgba(0,0,0,0.8); }
+        #ui-overlay button {
+            margin-top: 20px;
+            background: var(--primary-accent);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        #ui-overlay button:hover { background: #fce79c; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>AETHERBOUND</h1>
+        <p>Web Prototype • Combat Test</p>
+    </div>
+
+    <div class="game-wrapper">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+        <div id="ui-overlay">
+            <h2 id="end-message">YOU DIED</h2>
+            <button onclick="resetGame()">RESPAWN</button>
+        </div>
+        <div class="controls">
+            <div>Move: <span>W A S D</span></div>
+            <div>Attack: <span>SPACEBAR</span></div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const overlay = document.getElementById('ui-overlay');
+        const endMessage = document.getElementById('end-message');
+
+        // Input handling
+        const keys = { w: false, a: false, s: false, d: false, space: false };
+        let lastDirection = 'right';
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'w' || e.key === 'W') keys.w = true;
+            if (e.key === 'a' || e.key === 'A') { keys.a = true; lastDirection = 'left'; }
+            if (e.key === 's' || e.key === 'S') keys.s = true;
+            if (e.key === 'd' || e.key === 'D') { keys.d = true; lastDirection = 'right'; }
+            if (e.key === ' ' && !keys.space) { keys.space = true; playerAttack(); }
+            if (e.key === ' ') e.preventDefault(); // Prevent page scroll
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'w' || e.key === 'W') keys.w = false;
+            if (e.key === 'a' || e.key === 'A') keys.a = false;
+            if (e.key === 's' || e.key === 'S') keys.s = false;
+            if (e.key === 'd' || e.key === 'D') keys.d = false;
+            if (e.key === ' ') keys.space = false;
+        });
+
+        // Entities
+        let player, enemy, isGameOver;
+        let attacks = [];
+
+        function initEntities() {
+            player = {
+                x: 100, y: 250, width: 30, height: 30,
+                speed: 4, hp: 100, maxHp: 100,
+                color: '#5865F2', isAttacking: false
+            };
+
+            enemy = {
+                x: 600, y: 250, width: 40, height: 40,
+                speed: 1.5, hp: 100, maxHp: 100,
+                color: '#ff416c', isDead: false
+            };
+        }
+
+        function playerAttack() {
+            if (isGameOver || player.isAttacking) return;
+            player.isAttacking = true;
+
+            // Create attack hitbox
+            const attackRange = 50;
+            const attackSize = 40;
+            let ax = player.x;
+            let ay = player.y - (attackSize - player.height) / 2;
+
+            if (lastDirection === 'right') ax += player.width;
+            if (lastDirection === 'left') ax -= attackRange;
+
+            attacks.push({ x: ax, y: ay, width: attackRange, height: attackSize, timer: 10 });
+
+            // Check collision with enemy immediately
+            if (!enemy.isDead && checkCollision(attacks[0], enemy)) {
+                enemy.hp -= 25;
+                enemy.x += (lastDirection === 'right' ? 20 : -20); // Knockback
+                if (enemy.hp <= 0) {
+                    enemy.hp = 0;
+                    enemy.isDead = true;
+                    gameOver("VICTORY", "#d4af37");
+                }
+            }
+
+            setTimeout(() => player.isAttacking = false, 300); // Attack cooldown
+        }
+
+        function checkCollision(rect1, rect2) {
+            return (rect1.x < rect2.x + rect2.width &&
+                    rect1.x + rect1.width > rect2.x &&
+                    rect1.y < rect2.y + rect2.height &&
+                    rect1.y + rect1.height > rect2.y);
+        }
+
+        function update() {
+            if (isGameOver) return;
+
+            // Player Movement
+            if (keys.w && player.y > 0) player.y -= player.speed;
+            if (keys.s && player.y < canvas.height - player.height) player.y += player.speed;
+            if (keys.a && player.x > 0) player.x -= player.speed;
+            if (keys.d && player.x < canvas.width - player.width) player.x += player.speed;
+
+            // Enemy Logic (Chase player)
+            if (!enemy.isDead) {
+                const dx = player.x - enemy.x;
+                const dy = player.y - enemy.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance > 0) {
+                    enemy.x += (dx / distance) * enemy.speed;
+                    enemy.y += (dy / distance) * enemy.speed;
+                }
+
+                // Enemy damages player
+                if (checkCollision(player, enemy)) {
+                    player.hp -= 0.5; // Constant damage while touching
+                    if (player.hp <= 0) {
+                        player.hp = 0;
+                        gameOver("YOU DIED", "#ff416c");
+                    }
+                }
+            }
+
+            // Update Attack visuals
+            attacks.forEach((atk, index) => {
+                atk.timer--;
+                if (atk.timer <= 0) attacks.splice(index, 1);
+            });
+        }
+
+        function drawRect(entity) {
+            ctx.fillStyle = entity.color;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = entity.color;
+            ctx.fillRect(entity.x, entity.y, entity.width, entity.height);
+            ctx.shadowBlur = 0;
+        }
+
+        function drawHealth(entity, yOffset) {
+            if (entity.isDead) return;
+            const barWidth = 40;
+            const barHeight = 6;
+            const px = entity.x + (entity.width / 2) - (barWidth / 2);
+            const py = entity.y - yOffset;
+
+            // Background
+            ctx.fillStyle = '#333';
+            ctx.fillRect(px, py, barWidth, barHeight);
+            
+            // Health
+            const healthPercent = entity.hp / entity.maxHp;
+            ctx.fillStyle = entity === player ? '#38ef7d' : '#ff416c';
+            ctx.fillRect(px, py, barWidth * healthPercent, barHeight);
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Entities
+            drawRect(player);
+            if (!enemy.isDead) drawRect(enemy);
+
+            // Draw Attacks
+            ctx.fillStyle = 'rgba(212, 175, 55, 0.7)'; // Gold slash
+            attacks.forEach(atk => ctx.fillRect(atk.x, atk.y, atk.width, atk.height));
+
+            // Draw Health Bars
+            drawHealth(player, 15);
+            drawHealth(enemy, 15);
+        }
+
+        function gameOver(msg, color) {
+            isGameOver = true;
+            overlay.style.display = 'block';
+            endMessage.innerText = msg;
+            endMessage.style.color = color;
+        }
+
+        function resetGame() {
+            overlay.style.display = 'none';
+            isGameOver = false;
+            initEntities();
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start
+        resetGame();
+        gameLoop();
+    </script>
+</body>
+</html>

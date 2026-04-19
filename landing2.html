@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Browse Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Exact Same Base & Variables as Main Page --- */
+        :root {
+            --bg-color: #0d1117;
+            --surface-color: #161b22;
+            --surface-hover: #21262d;
+            --primary-accent: #5865F2; /* Blurple */
+            --primary-hover: #4752c4;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* --- Navigation Bar (Carried over) --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 4rem;
+            background: rgba(13, 17, 23, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: 1px; }
+        .logo span { color: var(--primary-accent); }
+
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.2s ease;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--text-main); }
+
+        .user-controls { display: flex; align-items: center; gap: 1.5rem; }
+        
+        .profile-pic {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-accent), #b14bf4);
+            cursor: pointer;
+        }
+
+        /* --- Store Layout: Sidebar + List --- */
+        .store-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 4rem;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 3rem;
+        }
+
+        /* --- Sidebar Filters --- */
+        .sidebar h3 {
+            font-size: 1.2rem;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .filter-group {
+            margin-bottom: 2rem;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .filter-group label:hover { color: var(--text-main); }
+        .filter-group input { margin-right: 10px; accent-color: var(--primary-accent); }
+
+        /* --- Game List Area --- */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .list-header h2 { margin: 0; font-size: 2rem; }
+
+        .sort-dropdown {
+            background: var(--surface-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        /* --- Individual Game Row --- */
+        .game-row {
+            display: flex;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            height: 160px;
+        }
+
+        .game-row:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .game-img {
+            width: 280px;
+            min-width: 280px;
+            height: 100%;
+        }
+
+        /* Mock Gradients for Images */
+        .row-1 .game-img { background: linear-gradient(45deg, #1f2937, #111827); }
+        .row-2 .game-img { background: linear-gradient(45deg, #ff416c, #ff4b2b); }
+        .row-3 .game-img { background: linear-gradient(45deg, #11998e, #38ef7d); }
+        .row-4 .game-img { background: linear-gradient(45deg, #3a1c71, #d76d77); }
+
+        .game-details {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-grow: 1;
+        }
+
+        .game-title-area h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.4rem;
+        }
+
+        .game-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2; /* Truncate after 2 lines */
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .game-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+
+        .tag {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* --- Price & Action Column --- */
+        .game-action {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+            min-width: 150px;
+            border-left: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .price {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .discount {
+            background: #4caf50;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-right: 8px;
+        }
+
+        .btn-list {
+            background: var(--surface-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .game-row:hover .btn-list {
+            background: var(--primary-accent);
+            border-color: var(--primary-accent);
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo"><span>N</span> NEXUS</div>
+        <div class="nav-links">
+            <a href="#">Discover</a>
+            <a href="#" class="active">Browse</a>
+            <a href="#">News</a>
+            <a href="#">Library</a>
+        </div>
+        <div class="user-controls">
+            <div class="profile-pic" title="Player Profile"></div>
+        </div>
+    </nav>
+
+    <div class="store-container">
+        
+        <aside class="sidebar">
+            <h3>Filters</h3>
+            
+            <div class="filter-group">
+                <label><input type="checkbox" checked> Action</label>
+                <label><input type="checkbox"> RPG</label>
+                <label><input type="checkbox"> Strategy</label>
+                <label><input type="checkbox" checked> Arcade</label>
+                <label><input type="checkbox"> Indie</label>
+            </div>
+
+            <h3>Price</h3>
+            <div class="filter-group">
+                <label><input type="checkbox"> Free to Play</label>
+                <label><input type="checkbox"> Under $10</label>
+                <label><input type="checkbox"> Under $20</label>
+                <label><input type="checkbox"> On Sale</label>
+            </div>
+
+            <h3>Features</h3>
+            <div class="filter-group">
+                <label><input type="checkbox"> Singleplayer</label>
+                <label><input type="checkbox"> Multiplayer</label>
+                <label><input type="checkbox"> Co-op</label>
+                <label><input type="checkbox"> Controller Support</label>
+            </div>
+        </aside>
+
+        <main class="game-list-area">
+            
+            <div class="list-header">
+                <h2>All Games</h2>
+                <select class="sort-dropdown">
+                    <option>Sort by: Relevance</option>
+                    <option>Sort by: Newest</option>
+                    <option>Sort by: Price (Lowest)</option>
+                    <option>Sort by: Price (Highest)</option>
+                </select>
+            </div>
+
+            <div class="game-row row-1">
+                <div class="game-img"></div>
+                <div class="game-details">
+                    <div class="game-title-area">
+                        <h3>Aetherbound</h3>
+                        <div class="game-desc">Explore a breathtaking open world filled with ancient mysteries, dynamic weather, and intense action-RPG combat. Your journey begins today.</div>
+                    </div>
+                    <div class="game-tags">
+                        <span class="tag">Open World</span>
+                        <span class="tag">RPG</span>
+                        <span class="tag">Singleplayer</span>
+                    </div>
+                </div>
+                <div class="game-action">
+                    <div class="price">Free</div>
+                    <button class="btn-list">Play Now</button>
+                </div>
+            </div>
+
+            <div class="game-row row-2">
+                <div class="game-img"></div>
+                <div class="game-details">
+                    <div class="game-title-area">
+                        <h3>Cyber Wyrm</h3>
+                        <div class="game-desc">A modern, neon-drenched take on the classic arcade snake genre. Collect data cores and survive the grid.</div>
+                    </div>
+                    <div class="game-tags">
+                        <span class="tag">Arcade</span>
+                        <span class="tag">Casual</span>
+                    </div>
+                </div>
+                <div class="game-action">
+                    <div class="price">Free</div>
+                    <button class="btn-list">Play Now</button>
+                </div>
+            </div>
+
+            <div class="game-row row-3">
+                <div class="game-img"></div>
+                <div class="game-details">
+                    <div class="game-title-area">
+                        <h3>Neon Chess</h3>
+                        <div class="game-desc">The classic game of strategy reimagined in a cyberpunk aesthetic. Challenge players worldwide or beat the AI.</div>
+                    </div>
+                    <div class="game-tags">
+                        <span class="tag">Strategy</span>
+                        <span class="tag">Board Game</span>
+                        <span class="tag">PvP</span>
+                    </div>
+                </div>
+                <div class="game-action">
+                    <div class="price">Free</div>
+                    <button class="btn-list">Play Now</button>
+                </div>
+            </div>
+
+            <div class="game-row row-4">
+                <div class="game-img"></div>
+                <div class="game-details">
+                    <div class="game-title-area">
+                        <h3>Velocity Strike</h3>
+                        <div class="game-desc">High-octane, tactical first-person shooter. Team up with friends and dominate the futuristic arenas.</div>
+                    </div>
+                    <div class="game-tags">
+                        <span class="tag">FPS</span>
+                        <span class="tag">Action</span>
+                        <span class="tag">Multiplayer</span>
+                    </div>
+                </div>
+                <div class="game-action">
+                    <div class="price"><span class="discount">-50%</span> $19.99</div>
+                    <button class="btn-list">Add to Cart</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>

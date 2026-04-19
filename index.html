@@ -3,188 +3,578 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arcade Nexus | Insert Coin</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=VT323&display=swap" rel="stylesheet">
+    <title>Nexus | Premium Gaming Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
+        /* --- Base & Variables --- */
+        :root {
+            --bg-color: #0d1117;
+            --surface-color: #161b22;
+            --surface-hover: #21262d;
+            --primary-accent: #5865F2; /* Blurple */
+            --primary-hover: #4752c4;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
         body {
-            font-family: 'VT323', monospace;
-            background-color: #050505;
-            background-image: 
-                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
-            background-size: 20px 20px;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        /* --- Navigation Bar --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 4rem;
+            background: rgba(13, 17, 23, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--primary-accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 400;
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-main);
+        }
+
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            color: var(--text-main);
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus {
+            border-color: var(--primary-accent);
+            background: rgba(255, 255, 255, 0.1);
+            width: 250px;
+        }
+
+        /* --- Main Container --- */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 4rem;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            position: relative;
+            height: 500px;
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding: 3rem;
+            background: linear-gradient(to top, #0d1117 0%, transparent 100%),
+                        linear-gradient(135deg, #1f2937, #111827);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            margin-bottom: 3rem;
+        }
+
+        .hero-content {
+            max-width: 600px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin: 0 0 1rem 0;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .btn-primary {
+            background: var(--primary-accent);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(88, 101, 242, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.8rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* --- Section Headers & Filters --- */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .filters {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--text-main);
+            color: var(--bg-color);
+        }
+
+        /* --- Game Grid Library --- */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .game-card {
+            background: var(--surface-color);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .game-img {
+            height: 180px;
+            width: 100%;
+            background: #2a2a2a;
+            position: relative;
+        }
+
+        .card-1 .game-img { background: linear-gradient(45deg, #ff416c, #ff4b2b); }
+        .card-2 .game-img { background: linear-gradient(45deg, #11998e, #38ef7d); }
+        .card-3 .game-img { background: linear-gradient(45deg, #654ea3, #eaafc8); }
+        .card-4 .game-img { background: linear-gradient(45deg, #3a1c71, #d76d77, #ffaf7b); }
+
+        .game-info { padding: 1.5rem; }
+        .game-info h3 { margin: 0 0 0.5rem 0; font-size: 1.2rem; font-weight: 600; }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .tag {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
-            color: #fff;
+            opacity: 0;
+            transition: opacity 0.3s ease;
         }
 
-        .container {
-            background: #0a0a0a;
-            padding: 2.5rem;
-            border-radius: 10px;
-            width: 400px;
-            /* Cyan Neon Border */
-            border: 2px solid #00ffff;
-            box-shadow: 0 0 10px #00ffff, inset 0 0 10px #00ffff;
+        .game-card:hover .play-overlay { opacity: 1; }
+
+        .play-icon {
+            background: var(--primary-accent);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(88, 101, 242, 0.6);
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        h2 { 
-            text-align: center; 
-            margin-bottom: 1.5rem; 
-            font-family: 'Orbitron', sans-serif;
-            text-transform: uppercase; 
-            letter-spacing: 3px; 
-            font-size: 2rem;
-            /* Pink Neon Text */
-            color: #fff;
-            text-shadow: 0 0 5px #ff00ff, 0 0 10px #ff00ff, 0 0 20px #ff00ff, 0 0 40px #ff00ff;
+        .game-card:hover .play-icon { transform: scale(1); }
+
+        .play-icon::after {
+            content: '';
+            width: 0; height: 0; 
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-left: 12px solid white;
+            margin-left: 4px;
         }
 
-        .form-group { margin-bottom: 18px; }
-
-        label { 
-            display: block; 
-            margin-bottom: 5px; 
-            font-size: 1.2rem; 
-            color: #00ffff;
-            text-shadow: 0 0 2px #00ffff;
+        /* --- Modal Overlay & Login/Signup --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
         }
 
-        input {
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            padding: 3rem;
+            border-radius: 24px;
             width: 100%;
-            padding: 10px;
-            border-radius: 4px;
-            background: #000;
-            color: #ffaa00; /* Amber phosphor terminal text */
-            font-family: 'VT323', monospace;
-            font-size: 1.2rem;
-            border: 1px solid #333;
+            max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .close-btn:hover { color: white; }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .input-group { margin-bottom: 1.2rem; }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .modern-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
             box-sizing: border-box;
             transition: 0.3s;
         }
 
-        input:focus {
+        .modern-input:focus {
             outline: none;
-            border-color: #00ffff;
-            box-shadow: 0 0 8px #00ffff;
-            background: #111;
+            border-color: var(--primary-accent);
+            background: rgba(255, 255, 255, 0.1);
         }
 
-        input::placeholder {
-            color: rgba(255, 170, 0, 0.4);
-        }
+        .modal-content .btn-primary { width: 100%; margin-top: 1rem; padding: 1rem; }
 
-        button {
-            width: 100%;
-            padding: 15px;
-            margin-top: 15px;
-            border: 2px solid #ffaa00;
-            border-radius: 5px;
-            background: transparent;
-            color: #ffaa00;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.2rem;
-            font-weight: bold;
-            letter-spacing: 2px;
-            cursor: pointer;
-            transition: 0.3s;
-            box-shadow: 0 0 10px #ffaa00, inset 0 0 5px #ffaa00;
-            text-shadow: 0 0 5px #ffaa00;
-        }
-
-        button:hover { 
-            background: #ffaa00; 
-            color: #000; 
-            box-shadow: 0 0 20px #ffaa00, inset 0 0 10px #ffaa00;
-        }
-
-        .toggle-link {
+        .modal-footer {
             text-align: center;
-            margin-top: 20px;
-            font-size: 1.2rem;
-            color: #aaa;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
         }
 
-        .toggle-link a { 
-            color: #ff00ff; 
-            text-decoration: none; 
-            cursor: pointer; 
-            text-shadow: 0 0 3px #ff00ff;
-            transition: 0.2s;
+        .modal-footer span {
+            color: var(--primary-accent);
+            cursor: pointer;
+            font-weight: 600;
         }
 
-        .toggle-link a:hover {
-            color: #fff;
-            text-shadow: 0 0 8px #ff00ff, 0 0 15px #ff00ff;
-        }
-
+        .modal-footer span:hover { text-decoration: underline; }
+        
         .hidden { display: none; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div id="login-form">
-        <h2>PLAYER 1</h2>
-        <form action="#" method="POST">
-            <div class="form-group">
-                <label>> USERNAME</label>
-                <input type="text" placeholder="ENTER USERNAME" required>
+    <nav>
+        <div class="logo"><span>N</span> NEXUS</div>
+        <div class="nav-links">
+            <a href="#" class="active">Discover</a>
+            <a href="#">Browse</a>
+            <a href="#">News</a>
+            <a href="#">Library</a>
+        </div>
+        <div class="user-controls">
+            <input type="text" class="search-bar" placeholder="Search games...">
+            <button class="btn-primary" onclick="toggleModal('loginModal')">Sign In</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <div class="hero-content">
+                <div class="badge">Out Now</div>
+                <h1>Aetherbound</h1>
+                <p>Explore a breathtaking open world filled with ancient mysteries, dynamic weather, and intense action-RPG combat. Your journey begins today.</p>
+                <button class="btn-primary">Play for Free</button>
+                <button class="btn-secondary">Add to Wishlist</button>
             </div>
-            <div class="form-group">
-                <label>> PASSWORD</label>
-                <input type="password" placeholder="ENTER PASSWORD" required>
+        </div>
+
+        <div class="section-header">
+            <h2>Trending Now</h2>
+            <div class="filters">
+                <button class="filter-btn active">All</button>
+                <button class="filter-btn">Action</button>
+                <button class="filter-btn">RPG</button>
+                <button class="filter-btn">Strategy</button>
+                <button class="filter-btn">Indie</button>
             </div>
-            <button type="submit">INSERT COIN</button>
-        </form>
-        <div class="toggle-link">
-            NO SAVE DATA? <a onclick="toggleForm()">START NEW GAME</a>
+        </div>
+
+        <div class="game-grid">
+            <div class="game-card card-1">
+                <div class="game-img">
+                    <div class="play-overlay"><div class="play-icon"></div></div>
+                </div>
+                <div class="game-info">
+                    <h3>Cyber Wyrm</h3>
+                    <div class="game-meta">
+                        <span class="tag">Arcade / Snake</span>
+                        <span>Free</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-card card-2">
+                <div class="game-img">
+                    <div class="play-overlay"><div class="play-icon"></div></div>
+                </div>
+                <div class="game-info">
+                    <h3>Neon Chess</h3>
+                    <div class="game-meta">
+                        <span class="tag">Strategy / Board</span>
+                        <span>Multiplayer</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-card card-3">
+                <div class="game-img">
+                    <div class="play-overlay"><div class="play-icon"></div></div>
+                </div>
+                <div class="game-info">
+                    <h3>Velocity Strike</h3>
+                    <div class="game-meta">
+                        <span class="tag">FPS / Action</span>
+                        <span>$19.99</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-card card-4">
+                <div class="game-img">
+                    <div class="play-overlay"><div class="play-icon"></div></div>
+                </div>
+                <div class="game-info">
+                    <h3>Stellar Tactics</h3>
+                    <div class="game-meta">
+                        <span class="tag">RTS / Sci-Fi</span>
+                        <span>Free</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div id="signup-form" class="hidden">
-        <h2>NEW PLAYER</h2>
-        <form action="#" method="POST">
-            <div class="form-group">
-                <label>> FULL NAME</label>
-                <input type="text" placeholder="YOUR REAL NAME" required>
-            </div>
-            <div class="form-group">
-                <label>> ALIAS (USERNAME)</label>
-                <input type="text" placeholder="CHOOSE USERNAME" required>
-            </div>
-            <div class="form-group">
-                <label>> COMMS (EMAIL)</label>
-                <input type="email" placeholder="EMAIL@DOMAIN.COM" required>
-            </div>
-            <div class="form-group">
-                <label>> SECURITY CODE</label>
-                <input type="password" placeholder="CREATE PASSWORD" required>
-            </div>
-            <div class="form-group">
-                <label>> VERIFY CODE</label>
-                <input type="password" placeholder="CONFIRM PASSWORD" required>
-            </div>
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" onclick="toggleModal('loginModal')">&times;</button>
             
-            <button type="submit">REGISTER PROFILE</button>
-        </form>
-        <div class="toggle-link">
-            ALREADY REGISTERED? <a onclick="toggleForm()">LOAD GAME</a>
+            <div id="view-login">
+                <div class="modal-header">Welcome Back</div>
+                <div class="input-group">
+                    <label>Email or Username</label>
+                    <input type="text" class="modern-input" placeholder="Enter your email">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" class="modern-input" placeholder="••••••••">
+                </div>
+                <button class="btn-primary">Sign In</button>
+                <div class="modal-footer">
+                    Need an account? <span onclick="switchView('view-signup', 'view-login')">Register here</span>
+                </div>
+            </div>
+
+            <div id="view-signup" class="hidden">
+                <div class="modal-header">Create Account</div>
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" class="modern-input" placeholder="Choose a username">
+                </div>
+                <div class="input-group">
+                    <label>Email Address (Unique)</label>
+                    <input type="email" class="modern-input" placeholder="name@example.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" class="modern-input" placeholder="Create a password">
+                </div>
+                <button class="btn-primary">Create Account</button>
+                <div class="modal-footer">
+                    Already have an account? <span onclick="switchView('view-login', 'view-signup')">Sign in</span>
+                </div>
+            </div>
         </div>
     </div>
-</div>
 
-<script>
-    function toggleForm() {
-        const login = document.getElementById('login-form');
-        const signup = document.getElementById('signup-form');
-        login.classList.toggle('hidden');
-        signup.classList.toggle('hidden');
-    }
-</script>
+    <script>
+        // Open or close the modal
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.toggle('active');
+            
+            // Always reset to Login view when opening/closing
+            document.getElementById('view-login').classList.remove('hidden');
+            document.getElementById('view-signup').classList.add('hidden');
+        }
 
+        // Switch between Login and Sign Up views
+        function switchView(showId, hideId) {
+            document.getElementById(hideId).classList.add('hidden');
+            document.getElementById(showId).classList.remove('hidden');
+        }
+
+        // Close modal if user clicks outside the modal content box
+        window.onclick = function(event) {
+            const modal = document.getElementById('loginModal');
+            if (event.target === modal) {
+                toggleModal('loginModal');
+            }
+        }
+    </script>
 </body>
 </html>

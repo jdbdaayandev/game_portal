@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcade Nexus | Neon Chess</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+    
+    <style>
+        /* Arcade Nexus Core Theme */
+        body {
+            font-family: 'VT323', monospace;
+            background-color: #050505;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            margin: 0;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        /* The Arcade Cabinet Wrapper */
+        .game-container {
+            background: #0a0a0a;
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), inset 0 0 15px rgba(0, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Chessboard Styling Overrides */
+        #myBoard {
+            width: 400px;
+            margin-bottom: 20px;
+            border: 4px solid #ffaa00;
+            box-shadow: 0 0 15px #ffaa00;
+        }
+
+        /* Status and Controls */
+        .status-panel {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .status-text {
+            font-size: 1.5rem;
+            color: #00ffff;
+            text-shadow: 0 0 5px #00ffff;
+        }
+
+        button {
+            background: transparent;
+            color: #ff00ff;
+            border: 2px solid #ff00ff;
+            padding: 10px 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 10px #ff00ff, inset 0 0 5px #ff00ff;
+            text-shadow: 0 0 5px #ff00ff;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #ff00ff;
+            color: #000;
+            box-shadow: 0 0 20px #ff00ff, inset 0 0 10px #ff00ff;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>NEON CHESS</h1>
+
+    <div class="game-container">
+        <div id="myBoard"></div>
+        
+        <div class="status-panel">
+            <div class="status-text">SYSTEM: <span id="status">White to move</span></div>
+            <button id="resetBtn">RESET BOARD</button>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
+    <script>
+        // Initialize Game Logic and UI
+        var board = null;
+        var game = new Chess();
+        var $status = $('#status');
+
+        // Logic for handling moves
+        function onDragStart (source, piece, position, orientation) {
+            // Do not pick up pieces if the game is over
+            if (game.game_over()) return false;
+
+            // Only pick up pieces for the side to move
+            if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
+                (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
+                return false;
+            }
+        }
+
+        function onDrop (source, target) {
+            // See if the move is legal
+            var move = game.move({
+                from: source,
+                to: target,
+                promotion: 'q' // NOTE: always promote to a queen for simplicity
+            });
+
+            // Illegal move
+            if (move === null) return 'snapback';
+
+            updateStatus();
+        }
+
+        // Update the board position after the piece snap
+        function onSnapEnd () {
+            board.position(game.fen());
+        }
+
+        function updateStatus () {
+            var statusHTML = '';
+            var moveColor = 'White';
+            if (game.turn() === 'b') {
+                moveColor = 'Black';
+            }
+
+            // Checkmate?
+            if (game.in_checkmate()) {
+                statusHTML = 'GAME OVER. ' + moveColor + ' is in checkmate.';
+            }
+            // Draw?
+            else if (game.in_draw()) {
+                statusHTML = 'GAME OVER. Drawn position.';
+            }
+            // Game still on
+            else {
+                statusHTML = moveColor + ' to move';
+                // Check?
+                if (game.in_check()) {
+                    statusHTML += ', ' + moveColor + ' is in check!';
+                }
+            }
+
+            $status.html(statusHTML);
+        }
+
+        // Board Configuration
+        var config = {
+            draggable: true,
+            position: 'start',
+            onDragStart: onDragStart,
+            onDrop: onDrop,
+            onSnapEnd: onSnapEnd,
+            pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png'
+        };
+
+        // Render the board
+        board = Chessboard('myBoard', config);
+
+        updateStatus();
+
+        // Reset Button Logic
+        $('#resetBtn').on('click', function() {
+            game.reset();
+            board.start();
+            updateStatus();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcade Nexus | Cyber Wyrm</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Core Arcade Nexus Theme */
+        body {
+            font-family: 'VT323', monospace;
+            background-color: #050505;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            margin: 0;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .subtitle {
+            color: #ff00ff;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px #ff00ff;
+        }
+
+        /* Arcade Cabinet Wrapper */
+        .game-container {
+            background: #0a0a0a;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #ff00ff;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.4), inset 0 0 15px rgba(255, 0, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 450px;
+        }
+
+        /* The Canvas Game Screen */
+        canvas {
+            background-color: #000;
+            border: 2px solid #333;
+            box-shadow: 0 0 10px #000;
+            width: 400px;
+            height: 400px;
+        }
+
+        /* Status and Controls */
+        .status-panel {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            font-size: 1.5rem;
+        }
+
+        .score-display {
+            color: #ffaa00;
+            text-shadow: 0 0 5px #ffaa00;
+            width: 120px;
+        }
+
+        .difficulty-select {
+            background: #000;
+            color: #ffaa00;
+            border: 1px solid #ffaa00;
+            padding: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            text-shadow: 0 0 3px #ffaa00;
+            box-shadow: inset 0 0 5px #ffaa00;
+        }
+
+        .difficulty-select option {
+            background: #111;
+            color: #ffaa00;
+        }
+
+        button {
+            background: transparent;
+            color: #00ffff;
+            border: 2px solid #00ffff;
+            padding: 10px 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 10px #00ffff, inset 0 0 5px #00ffff;
+            text-shadow: 0 0 5px #00ffff;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #00ffff;
+            color: #000;
+            box-shadow: 0 0 20px #00ffff, inset 0 0 10px #00ffff;
+        }
+
+        /* Leaderboard Styling */
+        .leaderboard-container {
+            width: 100%;
+            margin-top: 25px;
+            border-top: 2px dashed rgba(255, 0, 255, 0.3);
+            padding-top: 15px;
+        }
+
+        .leaderboard-container h3 {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            color: #ff00ff;
+            margin: 0 0 15px 0;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px #ff00ff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 1.3rem;
+        }
+
+        th {
+            color: #00ffff;
+            padding: 8px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.5);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+        }
+
+        td {
+            padding: 8px;
+            color: #ddd;
+        }
+
+        .rank-1 { color: #ffaa00; text-shadow: 0 0 5px #ffaa00; font-weight: bold; }
+        .rank-2 { color: #ccc; text-shadow: 0 0 5px #ccc; }
+        .rank-3 { color: #cd7f32; text-shadow: 0 0 5px #cd7f32; }
+
+    </style>
+</head>
+<body>
+
+    <h1>CYBER WYRM</h1>
+    <div class="subtitle">COLLECT DATA CORES</div>
+
+    <div class="game-container">
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        
+        <div class="status-panel">
+            <div class="score-display">SCORE: <span id="score">0</span></div>
+            
+            <select id="difficulty" class="difficulty-select">
+                <option value="150">BEGINNER</option>
+                <option value="110">EASY</option>
+                <option value="80" selected>MEDIUM</option>
+                <option value="45">HARD</option>
+            </select>
+
+            <button id="startBtn">START</button>
+        </div>
+
+        <div class="leaderboard-container">
+            <h3>HALL OF FAME</h3>
+            <table>
+                <tr>
+                    <th>RANK</th>
+                    <th>ALIAS</th>
+                    <th>SCORE</th>
+                </tr>
+                <tr class="rank-1">
+                    <td>1ST</td>
+                    <td>CRASH_OVERRIDE</td>
+                    <td>9,450</td>
+                </tr>
+                <tr class="rank-2">
+                    <td>2ND</td>
+                    <td>ACID_BURN</td>
+                    <td>8,210</td>
+                </tr>
+                <tr class="rank-3">
+                    <td>3RD</td>
+                    <td>CEREAL_KILLER</td>
+                    <td>7,600</td>
+                </tr>
+                <tr>
+                    <td>4TH</td>
+                    <td>LORD_N1KON</td>
+                    <td>5,120</td>
+                </tr>
+                <tr>
+                    <td>5TH</td>
+                    <td>PHANTOM_PHREAK</td>
+                    <td>4,800</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreElement = document.getElementById("score");
+        const startBtn = document.getElementById("startBtn");
+        const difficultySelect = document.getElementById("difficulty");
+
+        // Game Settings
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        let speed = 80; // Default speed
+        
+        // Game Variables
+        let snake = [];
+        let dx = 0;
+        let dy = 0;
+        let foodX;
+        let foodY;
+        let score = 0;
+        let gameLoop;
+        let isGameOver = true;
+
+        // Initialize Game
+        function initGame() {
+            // Get speed from difficulty dropdown
+            speed = parseInt(difficultySelect.value);
+
+            snake = [
+                {x: 10, y: 10}, // Head
+                {x: 9, y: 10},  // Body
+                {x: 8, y: 10}   // Tail
+            ];
+            dx = 1; 
+            dy = 0;
+            score = 0;
+            scoreElement.innerText = score;
+            isGameOver = false;
+            startBtn.innerText = "REBOOT";
+            
+            // Lock difficulty dropdown while playing
+            difficultySelect.disabled = true;
+
+            placeFood();
+            
+            if(gameLoop) clearInterval(gameLoop);
+            gameLoop = setInterval(update, speed);
+
+            // Return focus to window so keys work immediately without clicking off the button
+            window.focus();
+        }
+
+        // Main Game Loop
+        function update() {
+            if (isGameOver) return;
+
+            moveSnake();
+            checkCollision();
+            clearCanvas();
+            drawFood();
+            drawSnake();
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = "#000";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw faint grid lines
+            ctx.strokeStyle = "#111";
+            for(let i=0; i<tileCount; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i*gridSize, 0);
+                ctx.lineTo(i*gridSize, canvas.height);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i*gridSize);
+                ctx.lineTo(canvas.width, i*gridSize);
+                ctx.stroke();
+            }
+        }
+
+        function drawSnake() {
+            snake.forEach((segment, index) => {
+                ctx.fillStyle = index === 0 ? "#ffffff" : "#00ffff";
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "#00ffff";
+                ctx.fillRect(segment.x * gridSize + 1, segment.y * gridSize + 1, gridSize - 2, gridSize - 2);
+            });
+            ctx.shadowBlur = 0; 
+        }
+
+        function moveSnake() {
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+            snake.unshift(head);
+
+            if (head.x === foodX && head.y === foodY) {
+                // Score multiplier based on difficulty
+                let basePoints = 10;
+                if (speed <= 45) basePoints = 40;      // Hard
+                else if (speed <= 80) basePoints = 20; // Medium
+                else if (speed <= 110) basePoints = 15;// Easy
+
+                score += basePoints;
+                scoreElement.innerText = score;
+                placeFood();
+                
+                // Speed up slightly
+                if(speed > 35) {
+                    clearInterval(gameLoop);
+                    speed -= 1; 
+                    gameLoop = setInterval(update, speed);
+                }
+            } else {
+                snake.pop(); 
+            }
+        }
+
+        function drawFood() {
+            ctx.fillStyle = "#ff00ff";
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = "#ff00ff";
+            ctx.fillRect(foodX * gridSize + 1, foodY * gridSize + 1, gridSize - 2, gridSize - 2);
+            ctx.shadowBlur = 0;
+        }
+
+        function placeFood() {
+            foodX = Math.floor(Math.random() * tileCount);
+            foodY = Math.floor(Math.random() * tileCount);
+            
+            snake.forEach(segment => {
+                if (segment.x === foodX && segment.y === foodY) {
+                    placeFood();
+                }
+            });
+        }
+
+        function checkCollision() {
+            const head = snake[0];
+            
+            // Wall
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                gameOver();
+            }
+            // Self
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    gameOver();
+                }
+            }
+        }
+
+        function gameOver() {
+            isGameOver = true;
+            clearInterval(gameLoop);
+            difficultySelect.disabled = false; // Unlock dropdown
+            
+            ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = "#ff00ff";
+            ctx.font = "40px 'Orbitron'";
+            ctx.textAlign = "center";
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = "#ff00ff";
+            ctx.fillText("SYSTEM FAILURE", canvas.width / 2, canvas.height / 2);
+            ctx.shadowBlur = 0;
+        }
+
+        // Input Controls
+        document.addEventListener("keydown", (event) => {
+            if([32, 37, 38, 39, 40].indexOf(event.keyCode) > -1) {
+                event.preventDefault(); // Prevent page scroll
+            }
+
+            if (isGameOver) return;
+
+            const key = event.key;
+            if ((key === "ArrowUp" || key === "w" || key === "W") && dy !== 1) { dx = 0; dy = -1; }
+            if ((key === "ArrowDown" || key === "s" || key === "S") && dy !== -1) { dx = 0; dy = 1; }
+            if ((key === "ArrowLeft" || key === "a" || key === "A") && dx !== 1) { dx = -1; dy = 0; }
+            if ((key === "ArrowRight" || key === "d" || key === "D") && dx !== -1) { dx = 1; dy = 0; }
+        });
+
+        startBtn.addEventListener("click", initGame);
+
+        // Initial Boot Screen
+        clearCanvas();
+        ctx.fillStyle = "#00ffff";
+        ctx.font = "20px 'VT323'";
+        ctx.textAlign = "center";
+        ctx.fillText("SELECT DIFFICULTY & PRESS START", canvas.width / 2, canvas.height / 2);
+
+    </script>
+</body>
+</html>

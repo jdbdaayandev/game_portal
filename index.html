@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcade Central | Game Portal</title>
+    <style>
+        body {
+            background-color: #0f0f13;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Navigation Bar */
+        nav {
+            background-color: #1a1a24;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f39c12;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .logo { font-size: 24px; font-weight: bold; color: #f39c12; text-decoration: none; letter-spacing: 1px;}
+        
+        .user-panel { display: flex; align-items: center; gap: 15px; }
+        .user-panel span { color: #aaa; font-size: 14px; }
+        .user-panel strong { color: #00ffff; }
+        
+        button {
+            background-color: #f39c12; color: #111; border: none;
+            padding: 8px 16px; font-size: 14px; font-weight: bold;
+            border-radius: 5px; cursor: pointer; transition: 0.2s;
+        }
+        button:hover { background-color: #e67e22; }
+
+        /* Hero Section */
+        header {
+            text-align: center; padding: 60px 20px;
+            background: linear-gradient(180deg, #1a1a24 0%, #0f0f13 100%);
+        }
+        header h1 { font-size: 48px; margin: 0 0 10px 0; color: #fff; }
+        header p { font-size: 18px; color: #888; max-width: 600px; margin: 0 auto; }
+
+        /* Game Grid */
+        .game-grid {
+            display: flex; justify-content: center; gap: 30px;
+            padding: 40px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto;
+        }
+        
+        .game-card {
+            background: #1e1e28; border-radius: 10px; width: 280px;
+            overflow: hidden; text-align: center; transition: 0.3s;
+            border: 1px solid #333; text-decoration: none; color: white;
+            display: block;
+        }
+        .game-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(243, 156, 18, 0.3); border-color: #f39c12; }
+        
+        .game-image { height: 160px; background-color: #222; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+        .card-chess .game-image { background: linear-gradient(45deg, #2b2b2b, #444); color: #fff; }
+        .card-neon .game-image { background: linear-gradient(45deg, #050510, #1a1a3a); color: #00ffff; text-shadow: 0 0 10px #00ffff; }
+        
+        .game-info { padding: 20px; }
+        .game-info h3 { margin: 0 0 10px 0; font-size: 22px; }
+        .game-info p { margin: 0; color: #aaa; font-size: 14px; line-height: 1.4; }
+        
+        .tag { display: inline-block; background: #333; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-top: 15px; color: #ddd; }
+        .tag.ranked { background: rgba(243, 156, 18, 0.2); color: #f39c12; border: 1px solid #f39c12; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#" class="logo">ARCADE CENTRAL</a>
+        <div class="user-panel" id="userPanel">
+            <span id="authStatus">Checking login...</span>
+            <button id="loginBtn" style="display: none;" onclick="window.location.href='chess.html'">Log In</button>
+            <button id="logoutBtn" style="display: none;">Log Out</button>
+        </div>
+    </nav>
+
+    <header>
+        <h1>Select Your Game</h1>
+        <p>Welcome to the portal. Choose a game below to connect with friends, battle online, and climb the global leaderboards.</p>
+    </header>
+
+    <div class="game-grid">
+        
+        <a href="chess.html" class="game-card card-chess">
+            <div class="game-image">♟️</div>
+            <div class="game-info">
+                <h3>Grandmaster Chess</h3>
+                <p>Classic 1v1 online chess. Climb the ranks, improve your ELO, and outsmart your opponent.</p>
+                <div class="tag ranked">🏆 Ranked</div>
+                <div class="tag">Online P2P</div>
+            </div>
+        </a>
+
+        <a href="neon-arena.html" class="game-card card-neon">
+            <div class="game-image">🚀</div>
+            <div class="game-info">
+                <h3>Neon Arena</h3>
+                <p>Fast-paced 1v1 space dogfight. Share a keyboard or connect online to blast your friends to pixels.</p>
+                <div class="tag">Local / Online</div>
+            </div>
+        </a>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpcMU3KOCzRrsRFxwIgG5QOCNq4hq9_RY",
+            authDomain: "chess-online-25d7b.firebaseapp.com",
+            projectId: "chess-online-25d7b",
+            storageBucket: "chess-online-25d7b.firebasestorage.app",
+            messagingSenderId: "43468715540",
+            appId: "1:43468715540:web:40230632be11c23c295901",
+            measurementId: "G-PLVHPRCG9Q"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const authStatus = document.getElementById('authStatus');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // User is logged in, fetch their points from the database
+                const docRef = doc(db, "users", user.uid);
+                const docSnap = await getDoc(docRef);
+                
+                let points = 1000;
+                if (docSnap.exists()) {
+                    points = docSnap.data().points;
+                }
+
+                let displayName = user.email ? user.email.split('@')[0] : "Player";
+                authStatus.innerHTML = `Welcome, <strong>${displayName}</strong> | Points: <strong>${points}</strong>`;
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+            } else {
+                // User is logged out
+                authStatus.innerText = "You are not logged in.";
+                loginBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            signOut(auth);
+        });
+    </script>
+</body>
+</html>
